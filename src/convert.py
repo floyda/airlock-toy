@@ -48,7 +48,7 @@ def get_rate(cmd, src, dst):
         except OSError:
             p.kill()
         try:
-            p.communicate(timeout=1)
+            p.wait(timeout=1)
         except Exception:
             pass
         return None
