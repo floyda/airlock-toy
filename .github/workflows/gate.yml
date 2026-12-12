@@ -1,0 +1,16 @@
+# The project's own check, for airlock's pipeline gate test (the toy-gate lane). It runs on a push to a ticket's
+# branch and fails on missing docstrings, which the spec does not ask for.
+name: gate
+on:
+  push:
+    branches: ["ticket/**"]
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - name: Run ruff
+        run: pipx run ruff==0.8.4 check --select D src
