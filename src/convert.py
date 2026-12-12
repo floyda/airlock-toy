@@ -13,11 +13,13 @@ RATE = re.compile(rb"(0|[1-9][0-9]{0,11})(\.[0-9]{1,6})?")
 
 
 def usage(msg):
+    """Report a usage error on standard error and exit with status 2."""
     sys.stderr.write("convert: %s\nusage: convert --from <CUR> --to <CUR> <AMOUNT>\n" % msg)
     sys.exit(2)
 
 
 def fmt(d):
+    """Round a Decimal half-up to two places and format it."""
     with localcontext() as ctx:
         ctx.prec = 60
         q = d.quantize(Decimal("0.01"), rounding="ROUND_HALF_UP")
@@ -25,12 +27,14 @@ def fmt(d):
 
 
 def emit(s, code=0):
+    """Print one line on standard output and exit with the given status."""
     sys.stdout.write(s + "\n")
     sys.stdout.flush()
     sys.exit(code)
 
 
 def get_rate(cmd, a, b):
+    """Run the rates command and return the rate as a Decimal, or None."""
     try:
         p = subprocess.Popen([cmd, a, b], stdin=subprocess.DEVNULL,
                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
@@ -61,6 +65,7 @@ def get_rate(cmd, a, b):
 
 
 def main():
+    """Parse the arguments, fetch the rate and print the result."""
     args = sys.argv[1:]
     if len(args) != 5 or args[0] != "--from" or args[2] != "--to":
         usage("wrong arguments")
