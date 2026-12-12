@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+"""Convert an amount of money between currencies."""
 import os
 import re
 import signal
@@ -12,11 +13,13 @@ RATE = re.compile(r"(?:0|[1-9][0-9]{0,11})(?:\.[0-9]{1,6})?")
 
 
 def usage(msg):
+    """Report a usage error and exit with status 2."""
     sys.stderr.write("convert: %s\nusage: convert --from <CUR> --to <CUR> <AMOUNT>\n" % msg)
     sys.exit(2)
 
 
 def fetch_rate(cmd, src, dst):
+    """Run the rates command and return the rate text, or None."""
     try:
         p = subprocess.Popen([cmd, src, dst], stdin=subprocess.DEVNULL,
                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
@@ -51,6 +54,7 @@ def fetch_rate(cmd, src, dst):
 
 
 def main(argv):
+    """Run the program and return the exit status."""
     if len(argv) != 5 or argv[0] != "--from" or argv[2] != "--to":
         usage("wrong arguments")
     src, dst, amount = argv[1], argv[3], argv[4]
