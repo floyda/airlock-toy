@@ -13,7 +13,7 @@ RATE = re.compile(r"(0|[1-9][0-9]{0,11})(?:\.([0-9]{1,6}))?\n?\Z")
 
 
 def usage(why):
-    sys.stderr.write("Error: %s; expected form: %s\n" % (why, USAGE))
+    sys.stderr.write("Error: %s, so use the form: %s\n" % (why, USAGE))
     sys.exit(2)
 
 
@@ -61,12 +61,12 @@ def main(argv):
         usage("the arguments must be --from CUR --to CUR AMOUNT in that order")
     src, dst, amt = argv[1], argv[3], argv[4]
     if not CUR.match(src):
-        usage("the --from currency %r is not three capital letters" % src)
+        usage("the --from currency %s is not three capital letters" % ascii(src))
     if not CUR.match(dst):
-        usage("the --to currency %r is not three capital letters" % dst)
+        usage("the --to currency %s is not three capital letters" % ascii(dst))
     am = AMOUNT.match(amt)
     if not am:
-        usage("the amount %r is not a plain number with at most two decimals" % amt)
+        usage("the amount %s is not a plain number with at most two decimals" % ascii(amt))
     cents = scaled(am, 2)
     if src == dst:
         result = cents
