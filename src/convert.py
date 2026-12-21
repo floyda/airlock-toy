@@ -13,20 +13,19 @@ RATE = re.compile(r"(0|[1-9][0-9]{0,11})(?:\.([0-9]{1,6}))?\n?")
 
 def usage(message):
     """Report a usage error on standard error and exit with status 2."""
-    sys.stderr.write("convert: %s\n" % message)
-    sys.stderr.write("usage: convert --from <CUR> --to <CUR> <AMOUNT>\n")
+    sys.stderr.write("convert: %s; the expected form is: convert --from XXX --to YYY AMOUNT\n" % message)
     sys.exit(2)
 
 
 def parse_args(argv):
     """Return (from, to, amount) from the arguments, or exit on a usage error."""
     if len(argv) != 5 or argv[0] != "--from" or argv[2] != "--to":
-        usage("wrong arguments")
+        usage("the arguments are wrong or out of order")
     src, dst, amount = argv[1], argv[3], argv[4]
     if not CURRENCY.fullmatch(src) or not CURRENCY.fullmatch(dst):
-        usage("bad currency")
+        usage("a currency must be exactly three capital letters A to Z")
     if not AMOUNT.fullmatch(amount):
-        usage("bad amount")
+        usage("the amount must be a plain number with up to 12 digits and at most 2 decimals")
     return src, dst, amount
 
 
@@ -78,7 +77,7 @@ def main():
     else:
         command = os.environ.get("RATES_CMD", "")
         if not command:
-            usage("RATES_CMD is not set")
+            usage("the RATES_CMD environment variable is not set")
         rate = fetch_rate(command, src, dst)
         if rate is None:
             print('{"error": "RATE_UNAVAILABLE"}')
