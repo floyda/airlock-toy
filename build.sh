@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the product into out/.
+# Builds the convert program from src/convert.py and puts it at out/bin/convert.
 set -eu
 rm -rf out
 mkdir -p out/bin
