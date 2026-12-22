@@ -5,20 +5,21 @@ import re
 import signal
 import subprocess
 import sys
+from typing import NoReturn, Optional
 
 CURRENCY = re.compile(r"[A-Z]{3}")
 AMOUNT = re.compile(r"(0|[1-9][0-9]{0,11})(?:\.([0-9]{1,2}))?")
 RATE = re.compile(r"(0|[1-9][0-9]{0,11})(?:\.([0-9]{1,6}))?\n?")
 
 
-def usage(message):
+def usage(message: str) -> NoReturn:
     """Report a usage error on standard error and exit with status 2."""
     sys.stderr.write("convert: %s\n" % message)
     sys.stderr.write("usage: convert --from <CUR> --to <CUR> <AMOUNT>\n")
     sys.exit(2)
 
 
-def check_shape(argv):
+def check_shape(argv: list[str]) -> None:
     """Exit with a usage error unless the flags and operand are in place."""
     if len(argv) != 5:
         usage("expected 5 arguments (--from <CUR> --to <CUR> <AMOUNT>), got %d" % len(argv))
@@ -28,13 +29,13 @@ def check_shape(argv):
         usage("argument 3 is %r, expected --to" % argv[2])
 
 
-def check_currency(flag, value):
+def check_currency(flag: str, value: str) -> None:
     """Exit with a usage error unless value is a currency."""
     if not CURRENCY.fullmatch(value):
         usage("%s currency %r is bad, expected exactly three capital letters A-Z" % (flag, value))
 
 
-def check_amount(value):
+def check_amount(value: str) -> None:
     """Exit with a usage error unless value is an amount."""
     if not AMOUNT.fullmatch(value):
         usage(
@@ -43,7 +44,7 @@ def check_amount(value):
         )
 
 
-def parse_args(argv):
+def parse_args(argv: list[str]) -> tuple[str, str, str]:
     """Return (from, to, amount) from the arguments, or exit on a usage error."""
     check_shape(argv)
     check_currency("--from", argv[1])
@@ -52,13 +53,13 @@ def parse_args(argv):
     return argv[1], argv[3], argv[4]
 
 
-def scaled(text, digits):
+def scaled(text: str, digits: int) -> int:
     """Return the number in text as an integer scaled by 10**digits."""
     whole, _, frac = text.partition(".")
     return int(whole + frac.ljust(digits, "0"))
 
 
-def fetch_rate(command, src, dst):
+def fetch_rate(command: str, src: str, dst: str) -> Optional[str]:
     """Run the rates command and return its rate text, or None if unavailable."""
     try:
         proc = subprocess.Popen(
@@ -91,7 +92,7 @@ def fetch_rate(command, src, dst):
     return text.rstrip("\n")
 
 
-def main():
+def main() -> None:
     """Run the program."""
     src, dst, amount = parse_args(sys.argv[1:])
     if src == dst:
