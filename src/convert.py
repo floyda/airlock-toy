@@ -36,37 +36,60 @@ def scaled(text, digits):
     return int(whole + frac.ljust(digits, "0"))
 
 
-def fetch_rate(command, src, dst):
-    """Run the rates command and return its rate text, or None if unavailable."""
+class NoRate(Exception):
+    """The rates command gave no rate; the message says why."""
+
+
+def start(command, src, dst):
+    """Start the rates command, or raise NoRate if it cannot be started."""
     try:
-        proc = subprocess.Popen(
+        return subprocess.Popen(
             [command, src, dst],
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             start_new_session=True,
         )
-    except (OSError, ValueError):
-        return None
+    except (OSError, ValueError) as err:
+        raise NoRate("the rates command could not start: %s" % err)
+
+
+def stop(proc):
+    """Kill the rates command and its process group, and reap it."""
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except OSError:
+        proc.kill()
+    proc.wait()
+    proc.stdout.close()
+
+
+def collect(proc):
+    """Return the output of the rates command, or raise NoRate on failure or timeout."""
     try:
         out, _ = proc.communicate(timeout=5)
     except subprocess.TimeoutExpired:
-        try:
-            os.killpg(proc.pid, signal.SIGKILL)
-        except OSError:
-            proc.kill()
-        proc.wait()
-        proc.stdout.close()
-        return None
+        stop(proc)
+        raise NoRate("the rates command took too long (over 5 seconds)")
     if proc.returncode != 0:
-        return None
+        raise NoRate("the rates command failed with exit status %d" % proc.returncode)
+    return out
+
+
+def check_rate(out):
+    """Return the rate text in out, or raise NoRate if it is not a rate."""
     try:
         text = out.decode("ascii")
     except UnicodeDecodeError:
-        return None
-    if not RATE.fullmatch(text):
-        return None
+        text = None
+    if text is None or not RATE.fullmatch(text):
+        raise NoRate("the rates command printed something that is not a rate")
     return text.rstrip("\n")
+
+
+def fetch_rate(command, src, dst):
+    """Run the rates command and return its rate text, or raise NoRate."""
+    return check_rate(collect(start(command, src, dst)))
 
 
 def main():
@@ -79,8 +102,10 @@ def main():
         command = os.environ.get("RATES_CMD", "")
         if not command:
             usage("RATES_CMD is not set")
-        rate = fetch_rate(command, src, dst)
-        if rate is None:
+        try:
+            rate = fetch_rate(command, src, dst)
+        except NoRate as err:
+            sys.stderr.write("convert: %s\n" % err)
             print('{"error": "RATE_UNAVAILABLE"}')
             sys.exit(1)
         product = scaled(amount, 2) * scaled(rate, 6)
