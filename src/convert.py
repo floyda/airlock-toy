@@ -18,16 +18,38 @@ def usage(message):
     sys.exit(2)
 
 
+def check_shape(argv):
+    """Exit with a usage error unless the flags and operand are in place."""
+    if len(argv) != 5:
+        usage("expected 5 arguments (--from <CUR> --to <CUR> <AMOUNT>), got %d" % len(argv))
+    if argv[0] != "--from":
+        usage("argument 1 is %r, expected --from" % argv[0])
+    if argv[2] != "--to":
+        usage("argument 3 is %r, expected --to" % argv[2])
+
+
+def check_currency(flag, value):
+    """Exit with a usage error unless value is a currency."""
+    if not CURRENCY.fullmatch(value):
+        usage("%s currency %r is bad, expected exactly three capital letters A-Z" % (flag, value))
+
+
+def check_amount(value):
+    """Exit with a usage error unless value is an amount."""
+    if not AMOUNT.fullmatch(value):
+        usage(
+            "AMOUNT %r is bad, expected a plain number of 1 to 12 digits, optionally "
+            "a point and 1 or 2 digits, with no sign and no leading zero" % value
+        )
+
+
 def parse_args(argv):
     """Return (from, to, amount) from the arguments, or exit on a usage error."""
-    if len(argv) != 5 or argv[0] != "--from" or argv[2] != "--to":
-        usage("wrong arguments")
-    src, dst, amount = argv[1], argv[3], argv[4]
-    if not CURRENCY.fullmatch(src) or not CURRENCY.fullmatch(dst):
-        usage("bad currency")
-    if not AMOUNT.fullmatch(amount):
-        usage("bad amount")
-    return src, dst, amount
+    check_shape(argv)
+    check_currency("--from", argv[1])
+    check_currency("--to", argv[3])
+    check_amount(argv[4])
+    return argv[1], argv[3], argv[4]
 
 
 def scaled(text, digits):
@@ -78,7 +100,7 @@ def main():
     else:
         command = os.environ.get("RATES_CMD", "")
         if not command:
-            usage("RATES_CMD is not set")
+            usage("environment variable RATES_CMD is not set, expected the path of the rates program")
         rate = fetch_rate(command, src, dst)
         if rate is None:
             print('{"error": "RATE_UNAVAILABLE"}')
