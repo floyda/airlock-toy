@@ -13,16 +13,19 @@ RATE = re.compile(r"(0|[1-9][0-9]{0,11})(?:\.([0-9]{1,6}))?")
 
 
 def usage_error(why):
+    """Report a usage error on standard error and exit with status 2."""
     sys.stderr.write("Error: %s; expected form: %s\n" % (why, USAGE))
     sys.exit(2)
 
 
 def parse_digits(m, places):
+    """Return the match as an integer scaled to the given decimal places."""
     frac = m.group(2) or ""
     return int(m.group(1) + frac.ljust(places, "0")[:places])
 
 
 def get_rate(src, dst):
+    """Run the rates command and return the rate scaled by 1e6, or None."""
     cmd = os.environ.get("RATES_CMD")
     try:
         p = subprocess.Popen([cmd, src, dst], stdin=subprocess.DEVNULL,
@@ -57,6 +60,7 @@ def get_rate(src, dst):
 
 
 def main():
+    """Run the converter."""
     a = sys.argv[1:]
     if len(a) != 5 or a[0] != "--from" or a[2] != "--to":
         usage_error("the arguments are wrong")
