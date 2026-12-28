@@ -12,7 +12,7 @@ RATE = re.compile(r"(0|[1-9][0-9]{0,11})(\.[0-9]{1,6})?\Z")
 
 
 def usage(why):
-    sys.stderr.write("Error: %s; expected form: %s\n" % (why, USAGE))
+    sys.stderr.write("%s. Expected form: %s\n" % (why, USAGE))
     sys.exit(2)
 
 
@@ -56,20 +56,20 @@ def get_rate(cmd, src, dst):
 def main():
     a = sys.argv[1:]
     if len(a) != 5 or a[0] != "--from" or a[2] != "--to":
-        usage("the arguments are wrong")
+        usage("The arguments are wrong, or are not in the required order")
     src, dst, amt = a[1], a[3], a[4]
     if not CUR.match(src) or not src.isascii():
-        usage("the --from currency must be three capital letters")
+        usage("The --from currency must be exactly three capital letters")
     if not CUR.match(dst) or not dst.isascii():
-        usage("the --to currency must be three capital letters")
+        usage("The --to currency must be exactly three capital letters")
     if not amt.isascii() or not AMOUNT.match(amt):
-        usage("the amount is not a valid number")
+        usage("The amount must be a plain number with at most two decimal places")
     if src == dst:
         r = "1"
     else:
         cmd = os.environ.get("RATES_CMD", "")
         if not cmd:
-            usage("RATES_CMD is not set")
+            usage("The RATES_CMD environment variable is not set")
         r = get_rate(cmd, src, dst)
         if r is None:
             unavailable()
