@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+"""Convert an amount of money between currencies using an external rates command."""
 import os
 import re
 import signal
@@ -12,16 +13,19 @@ RATE = re.compile(r"(0|[1-9][0-9]{0,11})(\.[0-9]{1,6})?\Z")
 
 
 def usage(why):
+    """Report a usage error on standard error and exit with status 2."""
     sys.stderr.write("%s. Expected form: %s\n" % (why, USAGE))
     sys.exit(2)
 
 
 def unavailable():
+    """Report that no rate is available and exit with status 1."""
     sys.stdout.write('{"error": "RATE_UNAVAILABLE"}\n')
     sys.exit(1)
 
 
 def get_rate(cmd, src, dst):
+    """Run the rates command and return the rate text, or None if there is no rate."""
     try:
         p = subprocess.Popen([cmd, src, dst], stdin=subprocess.DEVNULL,
                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
@@ -54,6 +58,7 @@ def get_rate(cmd, src, dst):
 
 
 def main():
+    """Parse the arguments, fetch the rate and print the converted amount."""
     a = sys.argv[1:]
     if len(a) != 5 or a[0] != "--from" or a[2] != "--to":
         usage("The arguments are wrong, or are not in the required order")
