@@ -28,6 +28,8 @@ You get:
 
 Here the exact product is 476.250, which is already a whole number of cents, so rounding changes nothing. The answer is 476.25, with two decimals, as always. It is worth knowing that a trailing zero in the amount you type, as in `2.50`, makes no difference; `2.5` would have given the same result. Amounts with more than two decimals, like `2.505`, are refused as usage errors rather than rounded.
 
+As a check on paper, 2 × 190.5 is 381 and 0.5 × 190.5 is 95.25, and 381 plus 95.25 is 476.25. The two routes agree, which is a handy habit when you want to be sure the program and your own sums say the same thing.
+
 ## When there is no rate
 
 If the rates program gives no valid rate, there is nothing to multiply by. That is the case when it exits nonzero, when it prints something that does not match the rate format, when it cannot be launched, and when it overruns the five-second limit and is stopped. The line printed on standard output is:

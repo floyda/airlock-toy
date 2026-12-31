@@ -28,6 +28,8 @@ The program answers:
 
 This product is another exact tie: 17.025 lies exactly between 17.02 and 17.03. Because halves are rounded up, the printed amount is 17.03. Many tools that use binary floating point would show 17.02 here, because 17.025 cannot be stored exactly in binary. `convert` avoids that by doing the arithmetic on whole numbers, so the tie is seen correctly and resolved upward every time.
 
+By hand, 10 × 1.135 is 11.35 and 5 × 1.135 is 5.675, and 11.35 plus 5.675 gives 17.025 once more. Seeing the tie appear in your own sum tells you in advance that the program will round it upward to 17.03.
+
 ## When there is no rate
 
 A missing rate means the rates program failed to supply one. The program may have exited with a nonzero status, printed anything but a valid rate, been impossible to start, or run for more than five seconds. For all of these `convert` prints

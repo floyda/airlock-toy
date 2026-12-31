@@ -28,6 +28,8 @@ The line printed is:
 
 Working it out: 8 × 170.125 is 1361, and 0.88 × 170.125 is 149.71, which add up to 1510.71. The product is exact at two decimals, so rounding leaves it alone. Notice that the rate itself has three decimals but the result still needs only two. No thousands separator is added, so a larger result would be printed as, say, `1510.71` and never as `1,510.71`.
 
+To check such a result by hand, multiply the whole francs and the cents separately and add them, as done above. If the sum has more than two decimals, look only at the third one: five or more sends the cent up, and fewer leaves it. Strictly, an exact tie needs nothing after that five, but any digits after it also push the cent upward.
+
 ## When there is no rate
 
 If the rates program does not hand back a valid rate, `convert` cannot convert. That includes a nonzero exit status, other output than a rate, a program that cannot be started, and a program still running when five seconds have passed. The printed line is:

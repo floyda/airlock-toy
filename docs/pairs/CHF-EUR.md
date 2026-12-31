@@ -28,6 +28,8 @@ The result:
 
 The exact product is 0.52275. Past the two kept decimals the remainder is 0.00275, which is below the half-cent mark of 0.005, so the result rounds down to 0.52. Small results like this keep their leading `0` before the point, and a result below half a cent would be printed as `0.00`, not as an empty string.
 
+A quick check you can do yourself: move the decimal point of the rate two places to the right and compare with the cents. Here 1.0455 halved gives 0.52275, so the cents figure is 52 with a small tail, and a tail under one half never changes the 52. Doing this by hand is a good way to confirm the output.
+
 ## When there is no rate
 
 The conversion fails with no rate when the rates program exits with a status other than zero, prints something that is not a valid rate, cannot be started, or has not finished after five seconds. The program prints this line on standard output:
