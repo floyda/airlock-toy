@@ -18,7 +18,7 @@ Take a rate of `0.92`, which I made up for this example. With 7.77 dollars:
 7.77 x 0.92 = 7.1484
 ```
 
-The exact figure is 7.1484, so the part beyond the cents is 0.0084 of a cent unit, well short of a half. Wait, more simply: the third decimal is 8, which is above five, so the second decimal goes from 8 to 9 with a carry, and 7.1484 becomes 7.15. The program prints:
+The exact product is 7.1484. Cents are the first two decimals, so the leftover is 0.0084 of a euro, which is 0.84 of a cent. That is more than half a cent, so the 7.14 goes up to 7.15. The program prints:
 
 ```
 {"amount": "7.15", "currency": "EUR"}
@@ -28,7 +28,7 @@ Status 0 follows.
 
 ## Rounding
 
-The sum is evaluated with exact integers, not floating point, so a product like this cannot drift by a hair in either direction. After that one rounding to two decimals is applied. Values past the half cent go up, values short of it go down, and a value sitting exactly on the half cent goes up too. So 7.1450 would give 7.15, and 7.1449 would give 7.14.
+The sum is evaluated with exact integers, not floating point, so a product like this cannot drift by a hair in either direction. After that one rounding to two decimals is applied. Values past the half cent go up, values short of it go down, and a value sitting exactly on the half cent goes up too. So 7.145 would give 7.15, and 7.1449 would give 7.14.
 
 ## When there is no rate
 
